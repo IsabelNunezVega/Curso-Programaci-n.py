@@ -48,7 +48,8 @@ def resumen(df):
      resumen = {
           "años" : len(df),
           "total_nacimientos": int(df["Nacimientos"].sum()),   
-          "promedio_nacimientos" : df["Promedio"].mean(), # Promedio de nacimientos
+          "total_defunciones": int(df["Defunciones"].sum()),
+          "promedio_nacimientos": round(float(df["Nacimientos"].mean()), 2) # Promedio de nacimientos
      }
      return resumen
 
@@ -59,4 +60,10 @@ def filtrar_periodo(df, inicio, fin):
 if __name__ == "__main__":
     from datos import preparar_datos
     df = preparar_datos()
-print("\nResumen:", resumen(df))
+    datos = resumen(df)
+    
+    print("\n=== Resumen ===")
+    print(f"Años analizados: {datos['años']}")
+    print(f"Total de nacimientos: {datos['total_nacimientos']}")
+    print(f"Total de defunciones: {datos['total_defunciones']}")
+    print(f"Promedio nacimientos: {datos['promedio_nacimientos']}")
