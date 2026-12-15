@@ -43,18 +43,20 @@ Compruebe: python verificar.py analisis
 """
 
 # Escriba TODO su código debajo de esta línea
-from datos
 
 def resumen(df):
-    resumen = {
-          "anios" : len(df),
-          "total_nacimientos": int(df["Nacimientos"].sum())   
-          # Promedio de nacimientos
-    }
+     resumen = {
+          "años" : len(df),
+          "total_nacimientos": int(df["Nacimientos"].sum()),   
+          "promedio_nacimientos" : df["Promedio"].mean(), # Promedio de nacimientos
+     }
      return resumen
 
+def filtrar_periodo(df, inicio, fin):
+   filtro = (df["Año"] >= inicio) & (df["Año"] <= fin)
+   return df.loc[filtro]
 
 if __name__ == "__main__":
     from datos import preparar_datos
-    df = preparar_datos
-    print("/nResumen:",)
+    df = preparar_datos()
+print("\nResumen:", resumen(df))

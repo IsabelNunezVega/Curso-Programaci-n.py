@@ -48,6 +48,7 @@ def cargar_datos(ruta):
          return datos
      except FileNotFoundError:
           print(f"No se encontró el archivo {ruta}")
+          return None
 
 def agregar_saldo(df):
      if not df is None:
