@@ -1,0 +1,21 @@
+*.pdf
+*.docx
+*.doc
+__pycache__/
+*.pyc
+.vscode/
+.md
+.xml
+.iml
+Diagnostico_Semanal_Ventas.py
+Diagnostico_Semanal_Ventas.py
+Diagnostico_Semanal_Ventas.py
+Diagnostico_Semanal_Ventas.py
+Diagnostico_Semanal_Ventas.py
+Diagnostico_Semanal_Ventas.py
+LICENSE
+microretos/for_01_transformar_datos.py
+/microretos
+Registro_Reserva_kit.py
+2026.09.18 Semana 1/ANÁLISIS E IDENTIFICACIÓN DE REQUERIMIENTOS Y SU RELACIÓN CON EL DISEÑO DE ALGORITMOS.pdf
+2026.09.18 Semana 1/Mi primer programa calculadora.py

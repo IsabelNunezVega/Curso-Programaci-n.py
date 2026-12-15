@@ -34,59 +34,114 @@ Compruebe: python verificar.py app
 """
 
 # Escriba TODO su código debajo de esta línea
+from pathlib import Path
+
 import matplotlib.pyplot as plt
+
 from datos import preparar_datos
+from analisis import resumen, filtrar_periodo, anios_saldo_menor
+from graficos import graficar_tendencia, graficar_periodo, graficar_saldo
 
-from analisis import (resumen, filtrar_periodo)
+CARPETA = Path(__file__).parent
 
-from graficos import graficar_tendencias
+def mostrar_menu():
+   print("\n---- SISTEMA DE ANÁLISIS DE NACIMIENTOS Y DEFUNCIONES ----")
+   print("1 - Resumen general")
+   print("2 - Ver un periodo")
+   print("3 - Años con saldo menor que un límite")
+   print("4 - Año récord de nacimientos y de defunciones")
+   print("5 - Mi pregunta")
+   print("6 - Gráfico de tendencia")
+   print("7 - Gráfico de un periodo")
+   print("8 - Barras del saldo de un periodo")
+   print("0 - Salir")
+
+def pedir_periodo():
+    """Pide año inicial y final. Devuelve (inicio, fin) o None si no son números."""
+    try:
+        inicio = int(input("Ingrese el año inicial: "))
+        fin = int(input("Ingrese el año final: "))
+    except ValueError:
+        print("Por favor, ingrese un número válido para los años.")
+        return None
+    return inicio, fin
 
 
 def main():
-   df = preparar_datos()
-   if df is None:
-      input("NO puedo analizar, no se cargaro los datos... Enter salir")
-      return
-   else:
-      while True:
-         print("\n---- SISTEMA DE ANÁLISIS DE NACIMIENTOS Y DEFUNCIONES ----")
-         print("1 - Resumen general")
-         print("2 - Ver un periodo")
-         print("3 - Años con saldo menor que un límite")
-         print("4 - Año récord de nacimientos y de defunciones")
-         print("5 - Mi pregunta")
-         print("6 - Gráfico de tendencia")
-         print("7 - Gráfico de un periodo")
-         print("0 - Salir")
-         opcion = input("Ingrese una opción: ")
-         
-         if opcion == "1":
-            data = resumen(df,)
+    df = preparar_datos()
+    if df is None:
+        input("No puedo analizar, no se cargaron los datos... Enter para salir")
+        return
+
+    while True:
+        mostrar_menu()
+        opcion = input("Elija una opción: ").strip()
+       
+        if opcion == "1":
+            data = resumen(df)
             for indicador, valor in data.items():
-               print(f"Indicador {indicador}: {valor:,.0f}")   
-         elif opcion == "2":
+                print(f"{indicador}: {valor:,}")
+
+        elif opcion == "2":
+            periodo = pedir_periodo()
+            if periodo is None:
+                continue
+            print(filtrar_periodo(df, *periodo))
+
+        elif opcion == "3":
             try:
-               inicio = int(input("Ingrese el año inicial: "))
-               fin = int(input("Ingrese el año final: "))
+                limite = int(input("Ingrese el límite de saldo: "))
             except ValueError:
-               print("Por favor, ingrese un número válido para los años.")
-               continue
-            print(filtrar_periodo(df, inicio, fin))
-         elif opcion == "3":
-            pass
-         elif opcion == "4":
-            pass        
-         elif opcion == "5":
-            pass
-         elif opcion == "6":
-            graficar_tendencias(df)   
+                print("Por favor, ingrese un número válido.")
+                continue
+            print("Años con saldo menor al límite:", anios_saldo_menor(df, limite))
+
+        elif opcion == "4":
+            fila_nac = df.loc[df["Nacimientos"].idxmax()]
+            fila_def = df.loc[df["Defunciones"].idxmax()]
+            print(f"Récord de nacimientos: {int(fila_nac['Año'])} ({int(fila_nac['Nacimientos']):,})")
+            print(f"Récord de defunciones: {int(fila_def['Año'])} ({int(fila_def['Defunciones']):,})")
+
+        elif opcion == "5": # Cambie la pregunta por la suya si el enunciado lo pide
+            cantidad = int((df["Saldo"] < 0).sum())
+            
+            print("Pregunta: ¿En cuántos años hubo más defunciones que nacimientos?")
+            print(f"Respuesta: {cantidad} años")
+            input("\nPresione Enter para volver al menú...")
+
+        elif opcion == "6":
+            graficar_tendencia(df, CARPETA / "grafico.png")
             plt.show()
-         elif opcion == "7":
-            pass
-         elif opcion == "0":
+
+        elif opcion == "7":
+            periodo = pedir_periodo()
+            if periodo is None:
+                continue
+            inicio, fin = periodo
+            if filtrar_periodo(df, inicio, fin).empty:
+                print("No hay datos en ese periodo.")
+                continue
+            graficar_periodo(df, inicio, fin, CARPETA / "grafico_periodo.png")
+            plt.show()
+
+        elif opcion == "8":
+            periodo = pedir_periodo()
+            if periodo is None:
+                continue
+            inicio, fin = periodo
+            if filtrar_periodo(df, inicio, fin).empty:
+                print("No hay datos en ese periodo.")
+                continue
+            graficar_saldo(df, inicio, fin, CARPETA / "grafico_saldo.png")
+            plt.show()
+
+        elif opcion == "0":
             input("Saliendo del programa... Presione Enter para continuar")
             break
-         else:
-            print("Opción no válida. Por favor, elija una opción del 0 al 7.")
+
+        else:
+            print("Opción no válida. Por favor, elija una opción del 0 al 8.")
+
+
 if __name__ == "__main__":
-   main()
+    main()

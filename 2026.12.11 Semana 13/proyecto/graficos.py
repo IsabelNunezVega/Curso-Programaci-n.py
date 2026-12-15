@@ -39,18 +39,51 @@ Compruebe: python verificar.py graficos
 
 import matplotlib.pyplot as plt
 
-def graficar_tendencias(df):
-    serie_x = "Año"
-    filter = ["Nacimientos", "Defunciones"]
-    grafico = df.plot(x = serie_x, y = filter,
-                title = "Nacimientos y Defunciones en Costa Rica",
-                xlabel = "Año", ylabel = "Cantidad",
-                figsize = (10,6))
-    return grafico
+from analisis import filtrar_periodo
+
+def graficar_tendencia(datos, archivo):
+    """Grafica nacimientos y defunciones a los largo de los años."""
+    ejes = datos.plot(x= "Año", y=["Nacimientos", "Defunciones"],
+             title = "Nacimientos y Defunciones en Costa Rica",
+            xlabel = "Año", ylabel = "Cantidad",
+            figsize = (10,6))
+    plt.tight_layout()
+    plt.savefig(archivo)
+    return ejes
+
+def graficar_periodo(datos, inicio, fin, archivo):
+    """Igual que graficar_tendencia, pero solo entre inicio y fin."""
+    periodo = filtrar_periodo(datos, inicio, fin)
+    ejes = periodo.plot(x="Año", y=["Nacimientos", "Defunciones"],
+                        title=f"Nacimientos y Defunciones, {inicio}-{fin}",
+                        xlabel="Año", ylabel="Cantidad",
+                        figsize=(10, 6))
+    plt.tight_layout()
+    plt.savefig(archivo)
+    return ejes
+
+
+def graficar_saldo(datos, inicio, fin, archivo):
+    """Barras del Saldo por año del periodo. Sin leyenda."""
+    periodo = filtrar_periodo(datos, inicio, fin)
+    ejes = periodo.plot.bar(x="Año", y="Saldo",
+                            title=f"Saldo vital, {inicio}-{fin}",
+                            ylabel="Saldo",
+                            legend=False,
+                            figsize=(10, 6))
+    plt.tight_layout()
+    plt.savefig(archivo)
+    return ejes
 
 
 if __name__ == "__main__":
     from datos import preparar_datos
+    from pathlib import Path
+
     df = preparar_datos()
-    graficar_tendencias(df)
-    plt.show()
+    if df is not None:
+        carpeta = Path(__file__).parent
+        graficar_tendencia(df, carpeta / "grafico.png")
+        graficar_periodo(df, 1980, 2000, carpeta / "grafico_periodo.png")
+        graficar_saldo(df, 1980, 2000, carpeta / "grafico_saldo.png")
+        plt.show()

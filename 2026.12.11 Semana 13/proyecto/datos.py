@@ -51,14 +51,17 @@ def cargar_datos(ruta):
           return None
 
 def agregar_saldo(df):
-     if not df is None:
-          df["Saldo"] = df["Nacimientos"] - df["Defunciones"]
-     return df
+     """Devuelve una copia del DataFrame con la columna Saldo."""
+     copia = df.copy()
+     copia["Saldo"] = copia["Nacimientos"] - copia["Defunciones"]
+     return copia
+
 
 def preparar_datos():
      datos = cargar_datos(RUTA)
-     datos = agregar_saldo(datos)
-     return datos 
+     if datos is None:
+          return None
+     return agregar_saldo(datos)
 
 if __name__ == "__main__":
      print("Este es datos.py: la única puerta de entrada a los datos")

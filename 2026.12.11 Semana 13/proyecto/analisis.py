@@ -57,13 +57,21 @@ def filtrar_periodo(df, inicio, fin):
    filtro = (df["Año"] >= inicio) & (df["Año"] <= fin)
    return df.loc[filtro]
 
+def anios_saldo_menor(df, limite = 0):
+    """Devuelve la lista de ños cuyosaldo es menor que el límite."""
+    filter = df["Saldo"] < limite
+    return df.loc[filter, "Año"].tolist()
+
 if __name__ == "__main__":
     from datos import preparar_datos
+
     df = preparar_datos()
     datos = resumen(df)
     
     print("\n=== Resumen ===")
-    print(f"Años analizados: {datos['años']}")
+    print(f"Años analizados:      {datos['años']}")
     print(f"Total de nacimientos: {datos['total_nacimientos']}")
     print(f"Total de defunciones: {datos['total_defunciones']}")
     print(f"Promedio nacimientos: {datos['promedio_nacimientos']}")
+    
+    print("\nAños con saldo menor a 0:", anios_saldo_menor(df))
