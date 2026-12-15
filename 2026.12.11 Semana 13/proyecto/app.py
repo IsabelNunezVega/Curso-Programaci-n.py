@@ -36,10 +36,12 @@ Compruebe: python verificar.py app
 # Escriba TODO su código debajo de esta línea
 from pathlib import Path
 
+CARPETA = Path(__file__).parent
+
 import matplotlib.pyplot as plt
 
 from datos import preparar_datos
-from analisis import resumen, filtrar_periodo, anios_saldo_menor
+from analisis import resumen, filtrar_periodo, anios_saldo_menor, anio_mayor, mi_pregunta
 from graficos import graficar_tendencia, graficar_periodo, graficar_saldo
 
 CARPETA = Path(__file__).parent
@@ -94,20 +96,22 @@ def main():
             except ValueError:
                 print("Por favor, ingrese un número válido.")
                 continue
-            print("Años con saldo menor al límite:", anios_saldo_menor(df, limite))
+            resultado = anios_saldo_menor(df, limite)
+            if resultado.empty:
+                print("Ningún año tiene un saldo menor a ese límite.")
+            else:
+                print(resultado.to_string(index=False))
 
         elif opcion == "4":
-            fila_nac = df.loc[df["Nacimientos"].idxmax()]
-            fila_def = df.loc[df["Defunciones"].idxmax()]
-            print(f"Récord de nacimientos: {int(fila_nac['Año'])} ({int(fila_nac['Nacimientos']):,})")
-            print(f"Récord de defunciones: {int(fila_def['Año'])} ({int(fila_def['Defunciones']):,})")
+            anio_nac, valor_nac = anio_mayor(df, "Nacimientos")
+            anio_def, valor_def = anio_mayor(df, "Defunciones")
+            print(f"Récord de nacimientos: {anio_nac} ({valor_nac:,})")
+            print(f"Récord de defunciones: {anio_def} ({valor_def:,})")
 
         elif opcion == "5": # Cambie la pregunta por la suya si el enunciado lo pide
-            cantidad = int((df["Saldo"] < 0).sum())
-            
-            print("Pregunta: ¿En cuántos años hubo más defunciones que nacimientos?")
-            print(f"Respuesta: {cantidad} años")
-            input("\nPresione Enter para volver al menú...")
+             pregunta, respuesta = mi_pregunta(df)
+             print(f"Pregunta: {pregunta}")
+             print(f"Respuesta: {respuesta}")
 
         elif opcion == "6":
             graficar_tendencia(df, CARPETA / "grafico.png")
@@ -136,7 +140,7 @@ def main():
             plt.show()
 
         elif opcion == "0":
-            input("Saliendo del programa... Presione Enter para continuar")
+            print("Saliendo del programa...")
             break
 
         else:

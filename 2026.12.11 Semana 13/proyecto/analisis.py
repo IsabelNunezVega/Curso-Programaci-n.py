@@ -46,7 +46,7 @@ Compruebe: python verificar.py analisis
 
 def resumen(df):
      resumen = {
-          "años" : len(df),
+          "anios": len(df),
           "total_nacimientos": int(df["Nacimientos"].sum()),   
           "total_defunciones": int(df["Defunciones"].sum()),
           "promedio_nacimientos": round(float(df["Nacimientos"].mean()), 2) # Promedio de nacimientos
@@ -57,10 +57,21 @@ def filtrar_periodo(df, inicio, fin):
    filtro = (df["Año"] >= inicio) & (df["Año"] <= fin)
    return df.loc[filtro]
 
+def anio_mayor(datos, columna):
+    """Devuelve (año, valor) de la fila con el valor más alto en la columna."""
+    fila = datos.loc[datos[columna].idxmax()]
+    return int(fila["Año"]), int(fila[columna])
+
 def anios_saldo_menor(df, limite = 0):
-    """Devuelve la lista de ños cuyosaldo es menor que el límite."""
-    filter = df["Saldo"] < limite
-    return df.loc[filter, "Año"].tolist()
+     """Devuelve una tabla con los años cuyo Saldo es menor que el límite."""
+     filtro = df["Saldo"] < limite
+     return df.loc[filtro, ["Año", "Saldo"]]
+
+def mi_pregunta(datos):
+    """Devuelve (pregunta, respuesta) sobre los años con más defunciones que nacimientos."""
+    pregunta = "¿En cuántos años hubo más defunciones que nacimientos?"
+    respuesta = int((datos["Saldo"] < 0).sum())
+    return pregunta, respuesta
 
 if __name__ == "__main__":
     from datos import preparar_datos
@@ -69,7 +80,7 @@ if __name__ == "__main__":
     datos = resumen(df)
     
     print("\n=== Resumen ===")
-    print(f"Años analizados:      {datos['años']}")
+    print(f"Años analizados:      {datos['anios']}")
     print(f"Total de nacimientos: {datos['total_nacimientos']}")
     print(f"Total de defunciones: {datos['total_defunciones']}")
     print(f"Promedio nacimientos: {datos['promedio_nacimientos']}")
