@@ -50,9 +50,9 @@ def cargar_datos(ruta):
           print(f"No se encontró el archivo {ruta}")
           return None
 
-def agregar_saldo(df):
-     """Devuelve una copia del DataFrame con la columna Saldo."""
-     copia = df.copy()
+def agregar_saldo(datos):
+     """Devuelve una copia de la tabla con la columna Saldo."""
+     copia = datos.copy()
      copia["Saldo"] = copia["Nacimientos"] - copia["Defunciones"]
      return copia
 
@@ -65,5 +65,8 @@ def preparar_datos():
 
 if __name__ == "__main__":
      print("Este es datos.py: la única puerta de entrada a los datos")
-     print(preparar_datos())
-     cargar_datos("archivo_no_existe")
+     tabla = preparar_datos()
+     if tabla is not None:
+          print(tabla.head())
+     resultado = cargar_datos("archivo_no_existe")
+     print("Resultado con archivo inexistente:", resultado)

@@ -68,21 +68,29 @@ def anios_saldo_menor(df, limite = 0):
      return df.loc[filtro, ["Año", "Saldo"]]
 
 def mi_pregunta(datos):
-    """Devuelve (pregunta, respuesta) sobre los años con más defunciones que nacimientos."""
-    pregunta = "¿En cuántos años hubo más defunciones que nacimientos?"
-    respuesta = int((datos["Saldo"] < 0).sum())
-    return pregunta, respuesta
+    """¿En qué año hubo el mayor crecimiento natural (saldo) y de cuánto fue?"""
+    fila = datos.loc[datos["Saldo"].idxmax()]
+    return int(fila["Año"]), int(fila["Saldo"])
 
 if __name__ == "__main__":
     from datos import preparar_datos
 
     df = preparar_datos()
-    datos = resumen(df)
-    
-    print("\n=== Resumen ===")
-    print(f"Años analizados:      {datos['anios']}")
-    print(f"Total de nacimientos: {datos['total_nacimientos']}")
-    print(f"Total de defunciones: {datos['total_defunciones']}")
-    print(f"Promedio nacimientos: {datos['promedio_nacimientos']}")
-    
-    print("\nAños con saldo menor a 0:", anios_saldo_menor(df))
+    if df is None:
+        print("No se pudo cargar la tabla.")
+    else:
+        print("\n=== Resumen ===")
+        for clave, valor in resumen(df).items():
+            print(f"{clave}: {valor:,}")
+
+        print("\nPeriodo 1980-1985:")
+        print(filtrar_periodo(df, 1980, 1985))
+
+        print("\nAños con saldo menor a 0:")
+        print(anios_saldo_menor(df, 0))
+
+        print("\nAño con más nacimientos:", anio_mayor(df, "Nacimientos"))
+        print("Año con más defunciones:", anio_mayor(df, "Defunciones"))
+
+        print("\nPregunta:", mi_pregunta.__doc__)
+        print("Respuesta:", mi_pregunta(df))

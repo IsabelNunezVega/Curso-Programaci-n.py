@@ -34,9 +34,8 @@ Compruebe: python verificar.py app
 """
 
 # Escriba TODO su código debajo de esta línea
+import sys
 from pathlib import Path
-
-CARPETA = Path(__file__).parent
 
 import matplotlib.pyplot as plt
 
@@ -67,7 +66,9 @@ def pedir_periodo():
         print("Por favor, ingrese un número válido para los años.")
         return None
     return inicio, fin
-
+def pausar():
+    if sys.stdin.isatty():
+        input("\nPresione Enter para volver al menú...")
 
 def main():
     df = preparar_datos()
@@ -81,8 +82,14 @@ def main():
        
         if opcion == "1":
             data = resumen(df)
-            for indicador, valor in data.items():
-                print(f"{indicador}: {valor:,}")
+            etiquetas = {
+                "anios": "Años analizados",
+                "total_nacimientos": "Total de nacimientos",
+                "total_defunciones": "Total de defunciones",
+                "promedio_nacimientos": "Promedio de nacimientos",
+            }
+            for clave, valor in data.items():
+                print(f"{etiquetas[clave]}: {valor:,}")
 
         elif opcion == "2":
             periodo = pedir_periodo()
@@ -107,15 +114,20 @@ def main():
             anio_def, valor_def = anio_mayor(df, "Defunciones")
             print(f"Récord de nacimientos: {anio_nac} ({valor_nac:,})")
             print(f"Récord de defunciones: {anio_def} ({valor_def:,})")
+            pausar()
 
-        elif opcion == "5": # Cambie la pregunta por la suya si el enunciado lo pide
-             pregunta, respuesta = mi_pregunta(df)
-             print(f"Pregunta: {pregunta}")
-             print(f"Respuesta: {respuesta}")
+        elif opcion == "5":
+            anio, saldo = mi_pregunta(df)
+            print("\n" + "=" * 50)
+            print("Pregunta:", mi_pregunta.__doc__)
+            print(f"Respuesta: {anio} con un saldo de {saldo:,}")
+            print("=" * 50)
+            pausar()
 
         elif opcion == "6":
             graficar_tendencia(df, CARPETA / "grafico.png")
             plt.show()
+            plt.close("all")         
 
         elif opcion == "7":
             periodo = pedir_periodo()
@@ -127,6 +139,7 @@ def main():
                 continue
             graficar_periodo(df, inicio, fin, CARPETA / "grafico_periodo.png")
             plt.show()
+            plt.close("all")          
 
         elif opcion == "8":
             periodo = pedir_periodo()
@@ -138,6 +151,7 @@ def main():
                 continue
             graficar_saldo(df, inicio, fin, CARPETA / "grafico_saldo.png")
             plt.show()
+            plt.close("all")  
 
         elif opcion == "0":
             print("Saliendo del programa...")
