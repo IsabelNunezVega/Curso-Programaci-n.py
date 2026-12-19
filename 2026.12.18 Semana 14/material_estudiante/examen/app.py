@@ -41,3 +41,78 @@ Revisamos:  python comprobar.py
 """
 
 # Escribimos TODO nuestro código debajo de esta línea
+import pandas as pd
+from analisis import planta_record, resumen, resumen_caso
+from datos import filtrar_caso_personal, preparar_datos
+from fundamentos import pedir_anio
+from graficos import graficar_por_anio
+
+
+def mostrar_menu():
+    print("\n--- Menú de Generación Eléctrica (GWh) ---")
+    print("1. Resumen general")
+    print("2. Planta récord de un año")
+    print("3. Gráfico por año")
+    print("4. Caso asignado (2023 - Solar - Huacas)")
+    print("0. Salir")
+
+
+def _rango_anios(datos):
+    col_anio = "Año" if "Año" in datos.columns else "Anio"
+    anios = pd.to_numeric(datos[col_anio], errors="coerce").dropna()
+    if anios.empty:
+        return None, None
+    return int(anios.min()), int(anios.max())
+
+
+def main():
+    datos = preparar_datos()
+    if datos is None:
+        print("No se pudieron cargar los datos.")
+        return
+
+    anio_min, anio_max = _rango_anios(datos)
+
+    while True:
+        mostrar_menu()
+        opcion = input("Elige una opción: ").strip()
+
+        if opcion == "1":
+            info = resumen(datos)
+            print(f"registros: {info['registros']}")
+            print(f"plantas: {info['plantas']}")
+            print(f"total_gwh: {info['total_gwh']}")
+            print(f"porcentaje_hidrica: {info['porcentaje_hidrica']}")
+        elif opcion == "2":
+            if anio_min is None or anio_max is None:
+                print("No hay años válidos en la tabla.")
+                continue
+            anio = pedir_anio(anio_min, anio_max)
+            record = planta_record(datos, anio)
+            if record is None:
+                print(f"No hay registros para el año {anio}.")
+            else:
+                planta, energia_kwh = record
+                energia_gwh = energia_kwh / 1_000_000
+                print(f"{planta}: {energia_gwh:.1f} GWh")
+        elif opcion == "3":
+            fuente = input("Fuente (vacío para todas): ").strip() or None
+            graficar_por_anio(datos, "grafico_anios.png", fuente=fuente)
+            print("Gráfico guardado en grafico_anios.png")
+        elif opcion == "4":
+            caso = resumen_caso(datos)
+            sub = filtrar_caso_personal(datos)
+            print(f"registros: {len(sub)}")
+            print(f"total_gwh: {caso['total_gwh']}")
+            print(f"record_planta: {caso['record_planta']}")
+            print(f"record_gwh: {caso['record_gwh']}")
+            print(f"porcentaje_del_record: {caso['porcentaje_del_record']}")
+        elif opcion == "0":
+            print("Hasta luego.")
+            break
+        else:
+            print("Opción no válida. Intenta de nuevo.")
+
+
+if __name__ == "__main__":
+    main()

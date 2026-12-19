@@ -37,3 +37,50 @@ Revisamos:  python comprobar.py
 """
 
 # Escribimos TODO nuestro código debajo de esta línea
+import pandas as pd
+from pathlib import Path
+
+RUTA = Path(__file__).parent / "generacion_electrica_cr.csv"
+
+CASO_ANIO = 2023
+CASO_FUENTE = "Solar"
+CASO_PLANTA = "Huacas"
+
+def cargar_datos(ruta):
+     try: 
+         datos = pd.read_csv(ruta, encoding="utf-8")
+         return datos
+     except FileNotFoundError:
+          print(f"No se encontró el archivo {ruta}")
+          return None
+
+def agregar_total(datos):
+       """Devuelve una copia de la tabla con la columna Energia_Total."""
+       copia = datos.copy()
+       copia["Energia_Total"] = copia["Energia_Punta"] + copia["Energia_Valle"] + copia["Energia_Noche"]
+       return copia 
+
+def preparar_datos():
+       """Carga los datos desde RUTA y devuelve la tabla con la columna Energia_Total."""
+       datos = cargar_datos(RUTA)
+       if datos is None:
+            return None
+       return agregar_total(datos)
+
+def filtrar_caso_personal(datos, anio=CASO_ANIO, fuente=CASO_FUENTE, planta=CASO_PLANTA):
+    if datos is None or len(datos) == 0:
+        return datos
+    col_anio = "Año" if "Año" in datos.columns else "Anio"
+    return datos[
+        (datos[col_anio] == anio)
+        & (datos["Fuente"] == fuente)
+        & (datos["Planta"] == planta)
+    ].copy()
+
+if __name__ == "__main__":
+   datos_listos = preparar_datos()
+   if datos_listos is not None:
+      print(datos_listos.head())     
+   
+
+

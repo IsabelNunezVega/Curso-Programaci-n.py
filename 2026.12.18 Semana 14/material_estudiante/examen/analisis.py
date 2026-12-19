@@ -40,3 +40,109 @@ Revisamos:  python comprobar.py
 """
 
 # Escribimos TODO nuestro código debajo de esta línea
+
+from datos import preparar_datos
+import pandas as pd
+
+
+def resumen(datos):
+    if datos is None or len(datos) == 0:
+        return {
+            "registros": 0,
+            "plantas": 0,
+            "total_gwh": 0.0,
+            "porcentaje_hidrica": 0.0,
+        }
+
+    energia = pd.to_numeric(datos["Energia_Total"], errors="coerce").fillna(0.0)
+    total_energia = float(energia.sum())
+
+    if total_energia == 0.0:
+        porcentaje_hidrica = 0.0
+    else:
+        mascara_hidrica = datos["Fuente"].astype(str).str.strip() == "Hídrica"
+        energia_hidrica = float(energia.loc[mascara_hidrica].sum())
+        porcentaje_hidrica = round((energia_hidrica / total_energia) * 100, 1)
+
+    return {
+        "registros": int(len(datos)),
+        "plantas": int(datos["Planta"].nunique()),
+        "total_gwh": round(total_energia / 1_000_000, 1),
+        "porcentaje_hidrica": float(porcentaje_hidrica),
+    }
+
+
+def planta_record(datos, anio):
+    if datos is None or len(datos) == 0:
+        return None
+
+    col_anio = "Año" if "Año" in datos.columns else "Anio"
+    anios = pd.to_numeric(datos[col_anio], errors="coerce")
+    sub = datos[anios == anio]
+    if sub.empty:
+        return None
+
+    energia = pd.to_numeric(sub["Energia_Total"], errors="coerce").fillna(0.0)
+    totales_por_planta = energia.groupby(sub["Planta"]).sum()
+    if totales_por_planta.empty:
+        return None
+
+    planta_max = totales_por_planta.idxmax()
+    energia_max = int(round(float(totales_por_planta.loc[planta_max])))
+    return (str(planta_max), energia_max)
+
+
+def resumen_caso(datos, anio=2023, fuente="Solar", planta="Huacas"):
+    """Devuelve el resumen en GWh de la tabla filtrada por año, fuente y planta."""
+    if datos is None or len(datos) == 0:
+        return {
+            "registros": 0,
+            "total_gwh": 0.0,
+            "record_planta": None,
+            "record_gwh": 0.0,
+            "porcentaje_del_record": 0.0,
+        }
+
+    col_anio = "Año" if "Año" in datos.columns else "Anio"
+    anios = pd.to_numeric(datos[col_anio], errors="coerce")
+    fuentes = datos["Fuente"].astype(str).str.strip()
+    plantas = datos["Planta"].astype(str).str.strip()
+
+    sub = datos[
+        (anios == anio)
+        & (fuentes == fuente.strip())
+        & (plantas == planta.strip())
+    ]
+
+    energia_sub = pd.to_numeric(sub["Energia_Total"], errors="coerce").fillna(0.0)
+    total_gwh = float(energia_sub.sum()) / 1_000_000 if len(sub) > 0 else 0.0
+
+    record = planta_record(datos, anio)
+    if record is None:
+        record_planta = None
+        record_gwh = 0.0
+    else:
+        record_planta, record_kwh = record
+        record_gwh = float(record_kwh) / 1_000_000
+
+    porcentaje = (total_gwh / record_gwh * 100) if record_gwh else 0.0
+
+    return {
+        "registros": int(len(sub)),
+        "total_gwh": round(total_gwh, 2),
+        "record_planta": record_planta,
+        "record_gwh": round(record_gwh, 2),
+        "porcentaje_del_record": round(porcentaje, 2),
+    }
+
+
+if __name__ == "__main__":
+    tabla_datos = preparar_datos()
+    if tabla_datos is None:
+        print("No se pudieron cargar los datos")
+    else:
+        print(resumen(tabla_datos))
+        print(resumen(tabla_datos.iloc[0:0]))
+        print(planta_record(tabla_datos, 2020))
+        print(planta_record(tabla_datos, 9999))
+        print(resumen_caso(tabla_datos))

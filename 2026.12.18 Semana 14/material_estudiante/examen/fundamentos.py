@@ -37,9 +37,37 @@ Revisamos:  python comprobar.py
 
 # Escribimos TODO nuestro código debajo de esta línea
 
+import pandas as pd
+from pathlib import Path
 
+def a_gwh(kwh):
+     """Recibe energía en kwh y lo devuelve en Gwh, con un decimal"""
+     return round(kwh / 1_000_000,1)
+
+def pedir_anio(minimo,maximo):
+     """Pide un año por teclado y no avanza hasta tener uno válido: un número entero
+     dentro del rango, con ambos extremos incluidos."""
+     while True:
+          anio = input(f"Escriba un año entre {minimo} y {maximo}: ").strip()
+          if not anio.isdigit():
+               print("Error: debe ser un número entero.")
+               continue
+          anio = int(anio)
+          if anio < minimo or anio > maximo:
+               print(f"Error: el año debe estar entre {minimo} y {maximo}.")
+               continue
+          return anio
+     
+       
 
 
 if __name__ == "__main__":
      pass
      #TODO Aquí va el código de pruebas de este modulo
+     print("---Pruebas de a_gwh---")
+     for kwh in [4_562_000, 0, 49_000, 1_113_616]:
+          print(f"{kwh} kWh -> {a_gwh(kwh)} GWh")
+
+     print("---Pruebas de pedir_anio---")
+     anio = pedir_anio(2000, 2026)
+     print(f"Año válido ingresado: {anio} (tipo: {type(anio).__name__})")

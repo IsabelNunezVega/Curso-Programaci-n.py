@@ -34,3 +34,62 @@ Revisamos:  python comprobar.py
 """
 
 # Escribimos TODO nuestro código debajo de esta línea
+import os
+import sys
+import matplotlib.pyplot as plt
+import pandas as pd
+from datos import preparar_datos
+
+
+def graficar_por_anio(datos, salida, fuente=None):
+    """Genera y guarda un gráfico de línea anual en GWh y devuelve los ejes."""
+    if datos is None or len(datos) == 0:
+        return None
+
+    col_anio = "Año" if "Año" in datos.columns else "Anio"
+    df = datos.copy()
+    df["_anio"] = pd.to_numeric(df[col_anio], errors="coerce")
+    df["_energia_gwh"] = (
+        pd.to_numeric(df["Energia_Total"], errors="coerce").fillna(0.0) / 1_000_000
+    )
+
+    if fuente:
+        fuente_limpia = str(fuente).strip()
+        df = df[df["Fuente"].astype(str).str.strip() == fuente_limpia]
+
+    serie = df.groupby("_anio")["_energia_gwh"].sum().sort_index()
+    if serie.empty:
+        return None
+
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.plot(serie.index, serie.values, marker="o")
+    titulo = (
+        f"Generación anual - {fuente.strip()} (GWh)"
+        if fuente
+        else "Generación anual total (GWh)"
+    )
+    ax.set_title(titulo)
+    ax.set_xlabel("Año")
+    ax.set_ylabel("Energía (GWh)")
+    ax.grid(True, linestyle="--", alpha=0.5)
+
+    fig.tight_layout()
+    fig.savefig(salida, dpi=150)
+    return ax
+
+
+if __name__ == "__main__":
+    tabla_datos = preparar_datos()
+    if tabla_datos is None:
+        sys.exit(0)
+
+    archivo_todas = "energia_todas_fuentes.png"
+    archivo_solar = "energia_solar.png"
+
+    graficar_por_anio(tabla_datos, archivo_todas)
+    graficar_por_anio(tabla_datos, archivo_solar, fuente="Solar")
+
+    if os.name == "nt":
+        for archivo in (archivo_todas, archivo_solar):
+            if os.path.exists(archivo):
+                os.startfile(archivo)
