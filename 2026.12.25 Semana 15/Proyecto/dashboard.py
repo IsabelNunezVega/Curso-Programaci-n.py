@@ -1,3 +1,6 @@
+"""Dashboard interactiva que permite ver las ventas de combustible dentro de los años 2020-2024."""
+
+
 from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -51,7 +54,7 @@ if df is None or df.empty:
     st.error("No se pudieron cargar o consolidar los datos.")
     st.stop()
 
-# Filtros en barra lateral
+# Filtros en barra lateral para explorar por año, combustible y métrica.
 anios_validos = sorted(pd.to_numeric(df["ANIO"], errors="coerce").dropna().astype(int).unique().tolist())
 min_anio, max_anio = min(anios_validos), max(anios_validos)
 
@@ -125,6 +128,7 @@ with col_der:
     st.pyplot(ejes_b.figure, clear_figure=True)
     plt.close(ejes_b.figure)
 
+# Tabla final con el mismo formato de moneda y litros que tiene el resto del proyecto
 st.subheader("Detalle de registros")
 df_mostrar = _tabla_texto(df_filtrado)
 st.dataframe(df_mostrar, width="stretch")

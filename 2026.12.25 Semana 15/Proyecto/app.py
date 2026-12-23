@@ -1,4 +1,13 @@
-"""PROYECTO · PARTE 4 — app.py: menú de consola para análisis de combustibles."""
+"""PROYECTO · PARTE 4 — app.py: menú de consola para análisis de combustibles.
+
+Proporciona una interfaz interactiva por terminal (opciones 0–8) sobre los
+datos consolidados en `datos.py` y `analisis.py`, e integra `graficos.py` para
+generar visualizaciones en PNG a partir de valores numéricos sin alterar.
+
+Incluye:
+- Resumen general (180 registros, ingresos totales y promedio, litros).
+- Consultas de periodos, años de mayor ingreso y pregunta de negocio.
+- Exportación de gráficos manteniendo coherencia con `dashboard.py`."""
 
 import sys
 from pathlib import Path
@@ -12,6 +21,7 @@ import datos
 CARPETA = Path(__file__).parent
 
 def _fmt_colones(valor, decimales: int = 2) -> str:
+    """Convierte a formato de colones las cantidades para que lean #.###,##."""
     if valor is None or pd.isna(valor):
         return "₡0,00;"
     s = f"{float(valor):,.{decimales}f}".replace(",", "X").replace(".", ",").replace("X", ".")
@@ -19,6 +29,7 @@ def _fmt_colones(valor, decimales: int = 2) -> str:
 
 
 def _fmt_litros(valor, decimales: int = 0) -> str:
+    """Incorpra puntos de miles para que los litros sean más sencillos de leer."""
     if valor is None or pd.isna(valor):
         return "0"
     s = f"{float(valor):,.{decimales}f}".replace(",", "X").replace(".", ",").replace("X", ".")
@@ -26,6 +37,7 @@ def _fmt_litros(valor, decimales: int = 0) -> str:
 
 
 def _tabla_texto(df: pd.DataFrame, decimales_litros: int = 0) -> pd.DataFrame:
+    """Hace una copia de la tabla para presentarla en un formato liimpio."""
     if df is None or df.empty:
         return df.copy() if isinstance(df, pd.DataFrame) else pd.DataFrame()
     out = df.copy()
@@ -36,6 +48,7 @@ def _tabla_texto(df: pd.DataFrame, decimales_litros: int = 0) -> pd.DataFrame:
     return out
 
 def mostrar_menu():
+    """Genera en la pantalla las opciones que se pueden elegir."""    
     print("\n---- SISTEMA DE ANÁLISIS DE COMBUSTIBLES (2020-2024) ----")
     print("1 - Resumen general")
     print("2 - Ver un periodo (años)")
@@ -109,6 +122,7 @@ def _obtener_tabla_y_resumen():
 
 
 def _guardar_y_mostrar(fig_path: Path):
+    """Guarla la imagen del grafico."""
     plt.tight_layout()
     plt.savefig(fig_path, dpi=150)
     print(f"Guardado en: {fig_path}")
@@ -117,6 +131,7 @@ def _guardar_y_mostrar(fig_path: Path):
 
 
 def main():
+    """Carga los datos una sola vez y mantiene el menú abierto hasta que se elige el 0."""
     try:
         df, res = _obtener_tabla_y_resumen()
     except Exception as exc:
@@ -238,6 +253,6 @@ def main():
 
         else:
             print("Opción no válida. Elija del 0 al 8.")
-            
+
 if __name__ == "__main__":
     main()

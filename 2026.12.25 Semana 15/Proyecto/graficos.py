@@ -1,8 +1,6 @@
 """PROYECTO · PARTE 3 — graficos.py: mostrar las respuestas (Combustibles 2020-2024)
 Cada función RECIBE la tabla, DIBUJA, GUARDA la imagen en "archivo" y DEVUELVE los ejes
-(lo que devuelve el método plot de la tabla).
-Dentro de las funciones: no use input ni muestre la ventana; eso lo hace app.py.
-"""
+(lo que devuelve el método plot de la tabla)."""
 
 from pathlib import Path
 import matplotlib.pyplot as plt
